@@ -1,0 +1,45 @@
+/* The Board: one list under a World / country bar. Hall tokens unchanged; look follows rankings.html. */
+#board{flex:1}
+#board .bwrap{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;padding:0 0 10px}
+#board .title{font-size:28px;margin-top:14px}
+#board .sub{font-size:13px;margin-top:6px}
+#board .study{text-align:center;font-family:Cinzel,serif;font-weight:600;text-transform:uppercase;letter-spacing:.16em;font-size:9.5px;color:var(--wine);margin-top:8px}
+#board .btabs{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;border-bottom:3px solid var(--brass);gap:12px}
+#board .btab{background:none;border:0;cursor:pointer;font-family:Cinzel,serif;font-weight:700;font-size:17px;color:var(--oak);padding:0 0 7px;line-height:1.15;text-align:left}
+#board .btab.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--brass)}
+#board #tabCountry{margin-left:auto;display:flex;align-items:baseline;justify-content:flex-end;gap:6px;max-width:58%;text-align:right}
+#board #tabCountryName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board .bchev{font-size:11px;color:var(--oak);line-height:1;flex:none}
+#board .btab.on .bchev{color:var(--brass)}
+#board .bcols[hidden],#board #blist[hidden],#board .bpick[hidden],#board .bctry[hidden]{display:none !important}
+#board .btab:focus-visible,#board .bpick button:focus-visible,#board .bctry button:focus-visible,#board .bback .lnk:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+#board .bcols{display:flex;justify-content:flex-end;padding:6px 2px 2px}
+#board .bcols .k{font-family:Cinzel,serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:9.5px;color:var(--oak)}
+#board .br{display:grid;grid-template-columns:54px 1fr 40px 76px;align-items:baseline;padding:5px 2px;border-bottom:1px solid var(--rule);font-size:13.5px}
+#board .br .r{color:var(--brass);font-size:12.5px}
+#board .br .c{font-family:Cinzel,serif;font-weight:600;font-size:10.5px;letter-spacing:.1em;color:var(--oak)}
+#board .br .b{text-align:right;font-family:Cinzel,serif;font-weight:700;font-size:14px}
+#board .br.gap{padding:2px;color:var(--faint);font-size:10px;letter-spacing:.3em;display:block;text-align:center}
+#board .br.you{border-top:1px solid var(--brass);border-bottom:1px solid var(--brass);background:rgba(166,132,69,.08)}
+#board .br.you .n{font-style:italic}
+#board .br.nation{grid-template-columns:44px 1fr auto}
+#board .br.nation .b{font-size:13px;letter-spacing:0}
+#board .unrk{margin-top:12px;padding-top:8px;border-top:1px solid var(--rule)}
+#board .unrk .k{font-family:Cinzel,serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:9.5px;color:var(--oak);margin-bottom:4px}
+#board .ur{font-size:12.5px;color:var(--oak);font-style:italic;padding:5px 2px;border-bottom:1px solid var(--rule)}
+#board .bctry{font-size:12px;color:var(--oak);font-style:italic;margin-top:8px;text-align:right}
+#board .bctry button{background:none;border:0;cursor:pointer;font-style:normal;font-family:Cinzel,serif;font-weight:600;letter-spacing:.14em;font-size:9.5px;color:var(--wine);text-transform:uppercase;margin-left:8px;padding:4px 2px}
+#board .bpick{margin-top:8px;padding-bottom:8px;border-bottom:1px solid var(--brass)}
+#board .bpick .k{font-family:Cinzel,serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:9.5px;color:var(--oak)}
+#board .bpick .ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#board .bpick .ph .lnk{cursor:pointer}
+#board .plist{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:8px}
+#board .plist button{background:none;border:0;border-bottom:1px solid var(--rule);text-align:left;font-family:'Libre Baskerville',serif;font-size:13.5px;color:var(--ink);padding:8px 6px;cursor:pointer;line-height:1.25}
+#board .plist button.on{background:rgba(166,132,69,.08);font-style:italic}
+#board .season{margin-top:16px;border-top:1px solid var(--brass);padding-top:8px}
+#board .season .k{font-family:Cinzel,serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:9.5px;color:var(--oak);line-height:1.55}
+#board .bnote{font-style:italic;font-size:11.5px;color:var(--oak);margin-top:10px;line-height:1.45}
+#board .bback{margin-top:14px;text-align:center}
+#board .bback .lnk{font-size:11px;letter-spacing:.16em;cursor:pointer}
+@media(min-width:601px){#board .bwrap{padding:0 8px 10px}#board .title{font-size:34px}#board .sub{font-size:14.5px}}
+@media(max-width:600px){#board .btab{font-size:16px}#board .plist button{font-size:13px;padding:7px 4px}#board .season .rest{display:block;margin-top:3px}}
