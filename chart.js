@@ -160,7 +160,8 @@ class TapeChart {
     const candle = (x, o, h, l, c, i) => {
       const up = c >= o; el('line', { x1: x, x2: x, y1: Y(h), y2: Y(l), stroke: INK, 'stroke-width': compact ? 0.9 : 1 }, cg);
       const y1 = Y(Math.max(o, c)), y2 = Y(Math.min(o, c));
-      el('rect', { x: x - bw / 2, y: y1, width: bw, height: Math.max(0.9, y2 - y1), fill: up ? MARBLE : INK, stroke: INK, 'stroke-width': up ? (compact ? 0.8 : 1) : 0.6, 'data-i': i }, cg);
+      const minB = Math.max(2.2, bw * 0.3), raw = Math.max(0, y2 - y1), bh = Math.max(minB, raw), by = raw >= minB ? y1 : (y1 + y2) / 2 - bh / 2;
+      el('rect', { x: x - bw / 2, y: by, width: bw, height: bh, fill: up ? MARBLE : INK, stroke: INK, 'stroke-width': up ? (compact ? 0.8 : 1) : 0.6, 'data-i': i }, cg);
     };
     for (let i = Math.max(0, Math.floor(v0) - 1); i <= last; i++) { const b = B[i]; candle(X(i), b[1], b[2], b[3], b[4], i); }
     if (this.partial) { const q = this.partial; candle(X(callIdx + this.shown + 1), q.o, q.hi, q.lo, q.c, callIdx + this.shown + 1); }
