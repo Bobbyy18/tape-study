@@ -79,7 +79,7 @@ body[data-phase=running] .ticks{display:flex}
 .resbox{display:none;flex:1;flex-direction:column}
 body[data-phase=result] .tbar,body[data-phase=result] .under,body[data-phase=result] .ticks,body[data-phase=result] .bottom{display:none}
 body[data-phase=result] .resbox{display:flex}
-body[data-phase=result] .frame{height:clamp(280px,calc(100vh - 430px),420px);height:clamp(280px,calc(100dvh - 430px),420px);margin-top:12px}
+body[data-phase=result] .frame{height:clamp(240px,calc(100vh - 500px),420px);height:clamp(240px,calc(100dvh - 500px),420px);margin-top:12px}
 .rline{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:22px}
 .rtile{width:60px;height:60px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:Arial,'Helvetica Neue',sans-serif;font-weight:700;font-size:32px;color:var(--marble);background:var(--faint)}
 .rtile.W{background:var(--brass)}.rtile.L{background:var(--wine)}.rtile.T{background:var(--faint);color:var(--ink)}
@@ -87,6 +87,11 @@ body[data-phase=result] .frame{height:clamp(280px,calc(100vh - 430px),420px);hei
 .score.loss .big{color:var(--wine)}
 .rwho{text-align:center;margin-top:8px;font-size:15px;color:var(--oak)}
 .rwho .sym{font-family:'Cinzel',serif;font-weight:700;color:var(--ink);letter-spacing:.04em}.rwho .sep{color:var(--brass)}
+.rstory{text-align:center;margin:10px auto 0;max-width:34ch;padding:0 12px;font-size:14px;line-height:1.4;color:var(--ink)}
+.rcrowd{text-align:center;margin-top:8px;font-size:13px;color:var(--oak);min-height:22px}
+.rcrowd .num{font-weight:700;color:var(--ink)}
+.rare{display:inline-block;margin-left:6px;padding:3px 9px 2px;border-radius:999px;background:var(--brass);color:var(--marble);font-family:Cinzel,serif;font-weight:700;font-size:10px;letter-spacing:.16em;text-transform:uppercase;vertical-align:1px}
+.srcl{color:var(--oak);text-decoration:underline;text-decoration-color:var(--brass);text-underline-offset:3px}.srcl:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 .rdet{margin-top:12px;border-top:1px solid var(--rule)}
 .rdet[hidden]{display:none}
 .ledger td{padding:7px 4px;font-size:14px;border-bottom:1px solid var(--rule)}

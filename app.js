@@ -1,5 +1,5 @@
 /* Tape daily three: home -> chart 1 -> 2 -> 3 -> day done with streak bonuses and a share line. STUDY ONLY.
-   Pinned to pipeline day 2026-12-02 (v2). The sealed part of each chart is loaded only when the player makes the call. */
+   Pinned to pipeline day 2026-12-07 (v3). The sealed part of each chart is loaded only when the player makes the call. */
 (function () {
 const PUB = window.TAPE_PUBLIC, CH = PUB.charts, N = CH.length;
 const qs = new URLSearchParams(location.search), TICK = +qs.get('tick') || 110;
@@ -23,7 +23,7 @@ const HINT = COARSE
   ? { rect: 'Tap two corners', trend: 'Tap start, then end', arrow: 'Tap tail, then point', hline: 'Tap a level' }
   : { rect: 'Drag a box', trend: 'Drag a line', arrow: 'Drag a tail to a point', hline: 'Click a level' };
 const FIELD = window.TAPE_FIELD, COUNTRIES_FIELD = FIELD.countries.map(c => c[0]).sort();
-const STUDY_DAY = '2026-12-02';        // pinned study day (UTC); the week and the season are computed from it
+const STUDY_DAY = '2026-12-07';        // pinned study day (UTC); the week and the season are computed from it
 
 // ---- rules (pure, unit-tested) ----
 function resolve(call, callClose, runClose) {      // one chart: last close of the run against the close at the call
@@ -47,7 +47,7 @@ const S = { view: 'home', k: 0, phase: 'analyse', call: null, calls: [], outcome
 let chart = null, P = null;
 
 function symHtml(t) { return t.startsWith('^') ? '<span class="caret">^</span>' + t.slice(1) : t; }
-function tzText(tz, daily) { return daily ? '' : tz === 'UTC' ? ', UTC' : tz === 'Asia/Hong_Kong' ? ', Hong Kong time' : tz === 'America/New_York' ? ', New York time' : ''; }
+function tzText(tz, daily) { return daily ? '' : tz === 'UTC' ? ', UTC' : tz === 'Asia/Hong_Kong' ? ', Hong Kong time' : tz === 'America/New_York' ? ', New York time' : tz === 'Asia/Tokyo' ? ', Tokyo time' : tz === 'Asia/Kuala_Lumpur' ? ', Kuala Lumpur time' : ''; }
 
 // ---- home ----
 function nextBell(now) { const d = new Date(now); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1); }
@@ -92,6 +92,7 @@ function setTf(tf) {
 }
 function startChart(k) {
   S.k = k; S.phase = 'analyse'; S.call = null; S.sealed = null; S.bar = 0; S.token++;
+  $('rstory').textContent = ''; $('rcrowd').textContent = '';          // nothing of the last reveal stays in the page while the next chart is analysed
   P = CH[k];
   mountChart(TFS(k).find(t => t.base), null);
   $('gmid').textContent = `Chart ${two(k + 1)} of ${two(N)}`;
@@ -131,6 +132,10 @@ function streakText(r, prevStreak) {
   if (r.o === 'L') return ['none', 'streak reset'];
   return ['none', prevStreak ? `level, streak kept at ${prevStreak}` : 'level, no streak yet'];
 }
+const RARE_BELOW = 30;                                   // right while fewer than 30% of the test players were: a rare read
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const srcLink = R => `<a class="srcl" href="${esc(R.source_url)}" target="_blank" rel="noopener noreferrer">${esc(R.source_name)}</a>`;
+const crowdNote = c => c ? `${c.pct}% of ${c.n.toLocaleString('en-US')} test players. Simulated, not real people.` : '';
 function showResult() {
   const k = S.k, sealed = S.sealed, R = sealed.reveal, r = S.results[k], row = dayScore(S.outcomes).rows[k], prev = k ? dayScore(S.outcomes.slice(0, k)).rows.slice(-1)[0].streak : 0;
   const pct = (sealed.run_close / P.call_close - 1) * 100;
@@ -140,12 +145,17 @@ function showResult() {
   $('sub').textContent = '';
   const t = $('rtile'); t.className = 'rtile ' + r.outcome; t.textContent = r.dir === 'tie' ? '=' : S.call === 'up' ? '↑' : '↓';
   $('rwho').innerHTML = `<b class="sym">${symHtml(R.ticker)}</b><span class="sep"> · </span>${R.timeframe_label.toLowerCase()}`;
+  $('rstory').textContent = R.story;                                       // one real, sourced line on what drove the move (the source link lives in the details)
+  const cw = R.crowd, cwShow = r.dir !== 'tie' && cw && cw.n > 0, rare = cwShow && r.outcome === 'W' && cw.pct < RARE_BELOW;
+  $('rcrowd').innerHTML = cwShow ? `<span class="num">${cw.pct}%</span> called it right${rare ? ' <span class="rare">Rare read</span>' : ''}` : '';
   $('rdet').hidden = true; $('rinfo').setAttribute('aria-expanded', 'false');
   $('ledger').innerHTML = `<tr><td class="l">Name</td><td>${R.name}</td></tr>
    <tr><td class="l">Timeframe</td><td>${R.timeframe_label}${tzText(P.tz, P.daily)}</td></tr>
    <tr><td class="l">Day of the call</td><td>${R.call_day}</td></tr>
    <tr><td class="l">Dates</td><td>${R.dates}</td></tr>
-   <tr><td class="l">The run</td><td class="num">${P.run} bars · ${fx(P.call_close, P.decx)} → ${fx(sealed.run_close, P.decx)} · ${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(2)}%</td></tr>`;
+   <tr><td class="l">The run</td><td class="num">${P.run} bars · ${fx(P.call_close, P.decx)} → ${fx(sealed.run_close, P.decx)} · ${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(2)}%</td></tr>
+   <tr><td class="l">Source</td><td>${srcLink(R)}</td></tr>
+   <tr><td class="l">Crowd</td><td>${crowdNote(R.crowd)}</td></tr>`;
   $('bucks').textContent = money(row.amt);
   $('score').classList.toggle('loss', row.amt < 0);
   $('why').textContent = r.dir === 'tie' ? `You called ${S.call}. Close of bar ${P.run} equals the call close.` : `You called ${S.call}. Close of bar ${P.run} against the close at the call.`;
@@ -206,6 +216,8 @@ function openDetail(i) {
   openSheet(`<h2 class="hs-t"><span class="sym">${symHtml(R.ticker)}</span> · ${R.name}</h2>
     <p class="hs-d">${R.timeframe_label.toLowerCase()} · ${day}</p>
     <p class="hs-d num">Called ${res.call}, ${verdict} · ${fx(c.call_close, c.decx)} → ${fx(sealed.run_close, c.decx)} · ${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(2)}% · ${extra}</p>
+    <p class="hs-d">${esc(R.story)}</p>
+    <p class="hs-f">Source: ${srcLink(R)} · Crowd: ${crowdNote(R.crowd)}</p>
     <div class="pframe">${(S.snaps[i] || '').replace(/ width="\d+" height="\d+"/, '')}</div>`, `Chart ${i + 1} detail`, () => { S.open = null; });
 }
 function rankNow() { return TapeRank.compute({ field: FIELD, youDays: S.you, country: S.country, studyDay: STUDY_DAY, dayScore }); }
@@ -361,7 +373,7 @@ function openHelp() {
       <li>Right <b class="num">+$1,000</b>. Wrong <b class="num">−$500</b>. Level <b class="num">$0</b>.</li>
       <li>Two right in a row <b class="num">+$50</b>. Three <b class="num">+$100</b>.</li>
     </ol>
-    <p class="hs-f">New charts every day at 09:00 KST. Study build, not live.</p>${again}`, 'How to play');
+    <p class="hs-f">New charts every day at 09:00 KST. Study build, not live.<br>Study: crowd numbers come from test players.</p>${again}`, 'How to play');
 }
 function firstVisitHelp() {                       // the rules open by themselves once, on the very first chart, then never again
   try { if (localStorage.getItem(HELP_KEY)) return; } catch (_) {}
