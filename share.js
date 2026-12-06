@@ -1,7 +1,8 @@
 /* Tape share popup (STUDY). Registers window.TAPE_SHARE_HOOK(payload); app.js calls it from #share and once automatically after the third chart.
    The card is drawn to a <canvas> (1080x1350 post, 1080x1920 story) so it can be shared or saved as a picture.
-   SPOILER RULE: only result, amounts, rank, week marks, date, link and the invite are ever drawn or shared. Never tickers, timeframes,
-   directions, chart dates or charts: friends have to play the same three blind. window.__tapeShare exposes the drawn text for the tests. */
+   SPOILER RULE: only result, amounts, rank, week marks, date and the link are ever drawn or shared. Never tickers, timeframes,
+   directions (no arrows, no Up/Down), chart dates or charts: friends have to play the same three blind.
+   The three results are colour-only squares (brass / wine / faint). window.__tapeShare exposes the drawn text for the tests. */
 (function () {
 'use strict';
 const C = { marble: '#f3eee6', ink: '#1a140f', brass: '#a68445', oak: '#6a4328', wine: '#6d2430', rule: '#e2d8c6', faint: '#d9ccb4' };
@@ -18,7 +19,7 @@ function tone(p) {
 function linkUrl() { const l = location; return l.origin && l.origin !== 'null' ? l.origin + l.pathname.replace(/index\.html$/, '') : l.href.split(/[?#]/)[0]; }
 const shortUrl = () => linkUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
 function shareText(p, withUrl) {
-  const t = tone(p), body = `Tape · ${p.dateShort}\n${p.line}\n${t.head} Three charts. One call each. ${t.ask}`;
+  const body = `Tape · ${p.dateShort}\n${p.line}`;
   return withUrl === false ? body : body + '\n' + linkUrl();
 }
 const fileName = p => `tape-${p.dateShort.toLowerCase().replace(' ', '-')}${API.format === 'story' ? '-story' : ''}.png`;
@@ -36,12 +37,11 @@ function bell(ctx, cx, y, k) {
   ctx.fillStyle = C.oak; ctx.fillRect(2, 31, 28, 3); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(16, 39, 2.6, 0, 7); ctx.fill(); ctx.restore();
 }
 async function drawCard(canvas, p, fmt) {
-  const story = fmt === 'story', W = 1080, H = story ? 1920 : 1350, tn = tone(p), url = shortUrl();
-  const strip = p.outcomes.map((o, i) => ({ n: String(i + 1).padStart(2, '0'), amt: o.amtStr, v: o.o === 'W' ? 'Right' : o.o === 'L' ? 'Wrong' : 'Level', neg: o.amt < 0 }));
+  const story = fmt === 'story', W = 1080, H = story ? 1920 : 1350, url = shortUrl();
+  const strip = p.outcomes.map(o => ({ o: o.o, amt: o.amtStr, neg: o.amt < 0 }));
   const rankA = `#${p.rank}`, rankB = ` ${p.country} this week`;
-  const wk = p.week, streakTxt = wk.streak > 1 ? `${wk.streak}-day streak` : '';
-  const weekTxt = `Your week ${wk.totalStr}`;
-  const all = ['TAPE', p.dateStr, p.totalStr, `${p.wins} of ${p.charts} right`, ...strip.flatMap(s => [s.n, s.amt, s.v]), tn.head, rankA + rankB, ...wk.days.map(d => d.label), weekTxt, streakTxt, 'Three charts. One call each.', 'Can you read the tape?', url, '−$+0123456789,/#·'];
+  const wk = p.week;
+  const all = ['TAPE', p.dateStr, p.totalStr, ...strip.map(s => s.amt), rankA + rankB, ...wk.days.map(d => d.label), url, '−$+0123456789,/#·'];
   await loadFonts(all.join(' '));
   canvas.width = W; canvas.height = H; const ctx = canvas.getContext('2d'), texts = [];
   ctx.fillStyle = C.marble; ctx.fillRect(0, 0, W, H);
@@ -62,24 +62,22 @@ async function drawCard(canvas, p, fmt) {
       ctx.font = '700 128px Cinzel'; const wT = ctx.measureText('T').width; ctx.font = '700 97px Cinzel'; const wA = ctx.measureText('APE').width, x0 = X - (wT * 1.0 + wA + 6) / 2, by = y + 50 + 98;
       ctx.textAlign = 'left'; ctx.fillStyle = C.ink; ctx.textBaseline = 'alphabetic'; ctx.font = '700 128px Cinzel'; ctx.fillText('T', x0, by); ctx.font = '700 97px Cinzel'; ctx.fillText('APE', x0 + wT + 6, by); texts.push('TAPE');
       T(p.dateStr, X, by + 52, '600 30px Cinzel', C.oak, { sp: 7 }); } },
-    { h: 204, f(y) {                                                        // the big USD total
-      T(p.totalStr, X, y + 134, '700 172px Cinzel', p.total < 0 ? C.wine : C.ink);
-      T(`${p.wins} of ${p.charts} right`, X, y + 198, 'italic 400 33px "Libre Baskerville"', C.oak); } },
-    { h: 156, f(y) {                                                        // the three results, Hall typography
-      hair(L, R, y, C.brass, 2); hair(L, R, y + 156, C.brass, 2); const cw = (R - L) / 3;
+    { h: 172, f(y) {                                                        // the big USD total
+      T(p.totalStr, X, y + 148, '700 172px Cinzel', p.total < 0 ? C.wine : C.ink); } },
+    { h: 228, f(y) {                                                        // the three results: colour-only squares (brass right, wine wrong, faint level). No arrows, no Up/Down.
+      const size = 148, gap = 28, total = size * 3 + gap * 2, x0 = X - total / 2, ty = y + 4, rr = 6;
+      API.tileBoxes = [];
       strip.forEach((s, i) => {
-        const cx = L + cw * (i + .5); if (i) { ctx.strokeStyle = C.rule; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L + cw * i, y + 20); ctx.lineTo(L + cw * i, y + 136); ctx.stroke(); }
-        T(s.n, cx, y + 40, '600 24px Cinzel', C.brass, { sp: 6 });
-        let fs = 58; ctx.font = `700 ${fs}px Cinzel`; while (ctx.measureText(s.amt).width > cw - 44 && fs > 30) { fs -= 2; ctx.font = `700 ${fs}px Cinzel`; }
-        T(s.amt, cx, y + 98, `700 ${fs}px Cinzel`, s.neg ? C.wine : C.ink);
-        T(s.v, cx, y + 136, '600 21px Cinzel', s.neg ? C.wine : C.oak, { sp: 8 }); }); } },
-    { h: 110, f(y) {                                                        // tone + rank
-      T(tn.head, X, y + 32, 'italic 400 34px "Libre Baskerville"', C.oak);
+        const x = x0 + i * (size + gap), col = s.o === 'W' ? C.brass : s.o === 'L' ? C.wine : C.faint;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + rr, ty); ctx.arcTo(x + size, ty, x + size, ty + size, rr); ctx.arcTo(x + size, ty + size, x, ty + size, rr); ctx.arcTo(x, ty + size, x, ty, rr); ctx.arcTo(x, ty, x + size, ty, rr); ctx.closePath(); ctx.fill();
+        API.tileBoxes.push({ x, y: ty, w: size, h: size, o: s.o, col });
+        T(s.amt, x + size / 2, ty + size + 50, '700 36px Cinzel', s.neg ? C.wine : C.ink);
+      }); } },
+    { h: 62, f(y) {                                                         // rank
       ctx.font = '700 46px Cinzel'; const wa = ctx.measureText(rankA).width; ctx.font = '600 40px Cinzel'; const wb = ctx.measureText(rankB).width, x0 = X - (wa + wb) / 2;
-      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.ink; ctx.font = '700 46px Cinzel'; ctx.fillText(rankA, x0, y + 98); ctx.fillStyle = C.ink; ctx.font = '600 40px Cinzel'; ctx.fillText(rankB, x0 + wa, y + 98); texts.push(rankA + rankB); } },
-    { h: 134, f(y) {                                                        // the week: label line, seven marks
-      const line = streakTxt ? weekTxt + '  ·  ' + streakTxt : weekTxt; T(line, X, y + 20, '600 24px Cinzel', C.oak, { sp: 6 });
-      const step = 104, x0 = X - step * 3, cy = y + 70;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.ink; ctx.font = '700 46px Cinzel'; ctx.fillText(rankA, x0, y + 48); ctx.fillStyle = C.ink; ctx.font = '600 40px Cinzel'; ctx.fillText(rankB, x0 + wa, y + 48); texts.push(rankA + rankB); } },
+    { h: 108, f(y) {                                                        // the week: seven marks only (no week-total caption)
+      const step = 104, x0 = X - step * 3, cy = y + 24;
       wk.days.forEach((d, i) => {
         const cx = x0 + step * i;
         if (d.state === 'played') { ctx.fillStyle = C.brass; ctx.beginPath(); ctx.arc(cx, cy, 17, 0, 7); ctx.fill(); }
@@ -87,18 +85,16 @@ async function drawCard(canvas, p, fmt) {
         else if (d.state === 'today') { ctx.strokeStyle = C.brass; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, 7); ctx.stroke(); }
         else { ctx.fillStyle = C.faint; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fill(); }
         if (d.today) { ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, 25, 0, 7); ctx.stroke(); }
-        T(d.label, cx, y + 126, `${d.today ? 700 : 600} 22px Cinzel`, d.today ? C.ink : C.oak); }); } },
-    { h: 164, f(y) {                                                        // invite + link
+        T(d.label, cx, y + 80, `${d.today ? 700 : 600} 22px Cinzel`, d.today ? C.ink : C.oak); }); } },
+    { h: 64, f(y) {                                                         // link
       hair(X - 60, X + 60, y, C.brass, 2);
-      T('Three charts. One call each.', X, y + 52, 'italic 400 34px "Libre Baskerville"', C.oak);
-      T('Can you read the tape?', X, y + 100, '700 38px Cinzel', C.ink, { sp: 2 });
-      T(url, X, y + 152, '600 27px Cinzel', C.brass, { sp: 4 }); } }
+      T(url, X, y + 48, '600 27px Cinzel', C.brass, { sp: 4 }); } }
   ];
-  const padT = story ? 250 : 104, padB = story ? 300 : 104, sum = sections.reduce((a, s) => a + s.h, 0), free = H - padT - padB - sum, wts = [1, 1, 1, 1, 1.5], wsum = wts.reduce((a, b) => a + b, 0);
-  const gap = Math.min(free / wsum, story ? 130 : 70); let y = padT + Math.max(0, (free - gap * wsum) / 2);
+  const padT = story ? 240 : 128, padB = story ? 240 : 128, sum = sections.reduce((a, s) => a + s.h, 0), free = H - padT - padB - sum, wts = [1, 1.15, 1.15, 1, 1], wsum = wts.reduce((a, b) => a + b, 0);
+  const gap = Math.min(free / wsum, story ? 88 : 56); let y = padT + Math.max(0, (free - gap * wsum) / 2);
   sections.forEach((s, i) => { s.f(y); y += s.h + gap * (wts[i] || 0); });
   API.cardText.length = 0; texts.forEach(t => API.cardText.push(t));
-  canvas.setAttribute('aria-label', `Tape share card: ${p.dateStr}, ${p.totalStr}, ${p.wins} of ${p.charts} right, #${p.rank} ${p.country} this week.`);
+  canvas.setAttribute('aria-label', `Tape share card: ${p.dateStr}, ${p.totalStr}, #${p.rank} ${p.country} this week.`);
   return { w: W, h: H };
 }
 API.drawCard = drawCard;
@@ -109,22 +105,25 @@ function build() {
   if (spot.dataset.built) return; spot.dataset.built = '1';
   spot.innerHTML = `<div class="sp-sheet" role="dialog" aria-modal="true" aria-labelledby="sptitle" tabindex="-1">
     <button class="sp-x" type="button" id="spx" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3 L15 15 M15 3 L3 15" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>
-    <div class="sp-head"><div class="sp-k">The day is done</div><h2 class="sp-t" id="sptitle">Share your day</h2><span class="sp-rule"></span></div>
+    <h2 class="sr" id="sptitle">Share your day</h2>
     <div class="sp-fmt" role="tablist" aria-label="Card shape"><button type="button" role="tab" id="spfpost" aria-selected="true" data-f="post">Post</button><button type="button" role="tab" id="spfstory" aria-selected="false" data-f="story">Story</button></div>
     <div class="sp-card" id="spcard"><canvas id="sharecard" width="1080" height="1350" role="img"></canvas></div>
     <p class="sp-msg" id="spmsg" role="status" aria-live="polite"></p>
-    <button class="btn ink sp-primary" type="button" id="spshare">Share</button>
-    <div class="sp-sec"><button type="button" id="spcopy">Copy text</button><button type="button" id="spsave">Save image</button></div>
-    <div class="sp-links"><span class="k">Send via</span><a id="spwa" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="sptg" target="_blank" rel="noopener noreferrer">Telegram</a><a id="spxl" target="_blank" rel="noopener noreferrer">X</a></div>
+    <button class="pill sp-primary" type="button" id="spshare">Share</button>
+    <div class="sp-icons">
+      <button type="button" class="sp-i" id="spcopy" title="Copy text"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9.5" height="9.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M13 4.5V3.8a.8.8 0 0 0-.8-.8H3.8a.8.8 0 0 0-.8.8v8.4a.8.8 0 0 0 .8.8h.7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr">Copy text</span></button>
+      <button type="button" class="sp-i" id="spsave" title="Save image"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.3 8.8 10 12.5l3.7-3.7M3.5 14.5v1.7h13v-1.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Save image</span></button>
+      <span class="sp-links"><a class="sp-i" id="spwa" target="_blank" rel="noopener noreferrer" title="WhatsApp"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 0 0-6 10.6L3 17l3.5-.9A7 7 0 1 0 10 3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.6 7.3c.3 2.4 2.2 4.4 4.8 5l.9-1.1-1.6-.8-.6.6c-.8-.3-1.5-1-1.9-1.8l.6-.6-.8-1.6Z" fill="currentColor"/></svg><span class="sr">WhatsApp</span></a><a class="sp-i" id="sptg" target="_blank" rel="noopener noreferrer" title="Telegram"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 3.5 3 9l4.2 1.6L8.6 16l2.4-3 3.3 2.5L17 3.5ZM7.2 10.6l7-4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="sr">Telegram</span></a><a class="sp-i" id="spxl" target="_blank" rel="noopener noreferrer" title="X"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr">X</span></a></span>
+    </div>
   </div>`;
   $(spot, '#spx').addEventListener('click', close);
   spot.addEventListener('click', e => { if (e.target === spot) close(); });
   spot.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => setFormat(b.dataset.f)));
   $(spot, '#spshare').addEventListener('click', doShare); $(spot, '#spcopy').addEventListener('click', doCopy); $(spot, '#spsave').addEventListener('click', doSave);
 }
-const DEFAULT_MSG = 'No charts, no tickers. Friends play the same three, blind.';
+const DEFAULT_MSG = '';
 function say(t, ms) { const m = $(spot, '#spmsg'); m.textContent = t; clearTimeout(say.t); if (ms) say.t = setTimeout(() => { m.textContent = DEFAULT_MSG; }, ms); }
-function flash(btn, label, ms = 1800) { const old = btn.dataset.l || (btn.dataset.l = btn.textContent); btn.textContent = label; btn.classList.add('done'); clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, ms); }
+function flash(btn, label, ms = 1800) { const tx = btn.querySelector('.sr') || btn, old = btn.dataset.l || (btn.dataset.l = tx.textContent); tx.textContent = label; btn.classList.add('done'); clearTimeout(btn._t); btn._t = setTimeout(() => { tx.textContent = old; btn.classList.remove('done'); }, ms); }
 function links() {
   const full = shareText(P, true), body = shareText(P, false), url = linkUrl();
   const h = { whatsapp: 'https://wa.me/?text=' + encodeURIComponent(full), telegram: 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(body), x: 'https://x.com/intent/post?text=' + encodeURIComponent(full) };

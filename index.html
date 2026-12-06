@@ -7,87 +7,93 @@
 <link rel="stylesheet" href="hall.css"><link rel="stylesheet" href="play.css"><link rel="stylesheet" href="day.css"><link rel="stylesheet" href="rank.css"><link rel="stylesheet" href="share.css">
 </head><body data-view="home" data-phase="analyse">
 
-<!-- HOME (quiet Hall home: wordmark, date, countdown, one way in) -->
-<div class="topbar" id="topbar">Tape · 02 Dec 26</div>
-<div class="ghead" id="ghead"><span>Tape</span><span class="mid" id="gmid">Chart 01 of 03</span><span>02 Dec 26</span></div>
+<!-- Quiet shell: ? help · TAPE · progress squares. Everything else lives behind a tap. -->
+<header class="ghead" id="ghead">
+  <div class="gl">
+    <button class="ibtn" id="helpbtn" type="button" aria-label="How to play"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.4 8.6c0-1.6 1.2-2.6 2.7-2.6 1.6 0 2.6 1 2.6 2.3 0 1.9-2.4 2.1-2.4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="11.3" cy="15.6" r=".95" fill="currentColor"/></svg></button>
+    <button class="ibtn" id="bback" type="button" aria-label="Back to the day"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M13.5 4.5 L7 11 L13.5 17.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="gt">Tape</div>
+  <div class="gr">
+    <span class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button class="ibtn" id="binfo" type="button" aria-label="About the rankings"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="11" y1="10" x2="11" y2="15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="11" cy="6.8" r="1" fill="currentColor"/></svg></button>
+  </div>
+  <span class="sr" id="gmid">Home</span>
+</header>
 
+<!-- HOME: wordmark, one line, one button -->
 <main id="home" class="homewrap">
   <div class="hero">
     <svg class="bell" width="36" height="50" viewBox="0 0 32 44" aria-hidden="true"><line x1="16" y1="1" x2="16" y2="6" stroke="#a68445" stroke-width="1.6"/><path d="M5 31 C5 18 8 8 16 8 C24 8 27 18 27 31 Z" fill="#a68445"/><rect x="2" y="31" width="28" height="3" fill="#6a4328"/><circle cx="16" cy="39" r="2.6" fill="#1a140f"/></svg>
-    <div class="wordmark"><span class="b">T</span>APE</div>
-    <div class="dateline">The exchange hall · Wednesday, 2 December 2026</div>
+    <h1 class="wordmark"><span class="b">T</span>APE</h1>
+    <p class="tagline">Three charts. One call each.</p>
   </div>
-  <div class="timer"><div class="k">Until the charts reset</div><div class="t" id="timer">—</div><div class="when" id="when"></div></div>
-  <div class="enter"><button class="btn enterbtn" id="enter" type="button">Today’s charts</button></div>
+  <div class="enter"><button class="pill" id="enter" type="button">Play</button></div>
+  <p class="dateline">2 December 2026</p>
 </main>
 
-<!-- ONE CHART (three times) -->
+<!-- ONE CHART (three times): the chart is the screen -->
 <div class="wrap" id="game">
-  <div class="title" id="title">Call the next move.</div>
-  <div class="sub" id="sub"></div>
-  <div class="strip desk" id="strip">
-    <div class="cell"><span class="k">Timeframe</span><span class="v" id="tf"></span></div>
-    <div class="tools" id="tools"></div>
-    <div class="cell" id="rcell"></div>
+  <h2 class="sr" id="title">Call the next move.</h2>
+  <p class="sr" id="sub"></p><span class="sr" id="tf"></span>
+  <div class="tbar" id="tbar">
+    <span class="tftabs" id="tftabs" role="tablist" aria-label="Timeframe"></span>
+    <span class="tools" id="tools"></span>
   </div>
-  <div class="tfrow" id="tfrow"><span class="tfnote" id="tfnote"></span><span class="tftabs" id="tftabs" role="tablist" aria-label="Timeframe"></span></div>
   <div class="frame" id="frame"><div id="ch" class="chart"></div></div>
-  <div class="under" id="under"><span class="hint" id="hint"></span><span class="ctl"><button class="lnk" id="rm" type="button">Remove</button><button class="lnk" id="clr" type="button">Clear all</button></span></div>
+  <div class="under" id="under"><span class="hint" id="hint"></span></div>
+  <div class="ticks" id="rcell" aria-hidden="true"></div>
   <div class="bottom" id="bottom">
-    <div class="note" id="note"></div>
     <div class="call"><button class="btn ink" id="btnUp" type="button"><span class="arrowg">↑</span>Up</button><button class="btn wineb" id="btnDown" type="button"><span class="arrowg">↓</span>Down</button></div>
   </div>
   <div class="resbox" id="resbox">
-    <div class="res"><div><table class="ledger" id="ledger"></table></div>
-    <div><div class="score" id="score"><div class="big num" id="bucks"></div><div class="why" id="why"></div>
-      <table class="sb" id="sb"></table></div>
-    <div class="next"><button class="btn ink" id="next" type="button">Next chart</button></div></div></div>
-  </div>
-</div>
-
-<!-- DAY DONE: first screen = result, rank, one primary action. Below the fold = the three charts, one open at a time. -->
-<div class="wrap" id="done">
-  <div class="dtop">
-    <div class="title">The day is done.</div>
-    <div class="tot"><div class="big num" id="dtot"></div><div class="of" id="dof"></div></div>
-    <div class="dstrip" id="dstrip" role="list" aria-label="Your three results"></div>
-    <div class="drank" id="drank"></div>
-    <div class="dact">
-      <button class="btn ink" id="share" type="button">Share your day</button>
-      <div class="dsec"><button class="lnk" id="seeboard" type="button">This week’s board</button><span class="dnext" id="dnext"></span></div>
+    <div class="rline">
+      <div class="rtile" id="rtile" aria-hidden="true"></div>
+      <div class="score" id="score"><div class="big num" id="bucks"></div></div>
+      <button class="ibtn" id="rinfo" type="button" aria-expanded="false" aria-controls="rdet" aria-label="Details"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="11" y1="10" x2="11" y2="15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="11" cy="6.8" r="1" fill="currentColor"/></svg></button>
     </div>
-    <!-- Share popup mount (share.js builds the sheet inside it). Opens from #share and automatically once after the third chart. -->
-    <div id="sharespot" hidden></div>
-    <div class="sr num" id="sline" aria-live="polite"></div>
+    <div class="rwho" id="rwho"></div>
+    <div class="rdet" id="rdet" hidden>
+      <table class="ledger" id="ledger"></table>
+      <div class="why" id="why"></div>
+      <table class="sb" id="sb"></table>
+    </div>
+    <div class="next"><button class="pill" id="next" type="button">Next</button></div>
   </div>
-  <div class="dcharts">
-    <div class="k dh">The three charts</div>
-    <div class="dir" id="drows"></div>
-    <div class="sum num" id="dsum"></div>
-  </div>
-  <div class="dagain"><button class="lnk" id="replay" type="button">Play it again · study</button></div>
 </div>
 
-<!-- THE BOARD (reached from day done only; not on Home) -->
+<!-- DAY DONE: three tiles, the day's dollars, two pills -->
+<div class="wrap" id="done">
+  <h2 class="sr">The day is done.</h2>
+  <div class="dmid">
+    <div class="dtiles" id="drows" role="list" aria-label="Your three calls"></div>
+    <div class="tot"><div class="big num" id="dtot"></div></div>
+    <div class="sr" id="dof"></div><div class="sr num" id="sline" aria-live="polite"></div>
+  </div>
+  <div class="dact">
+    <button class="pill" id="share" type="button">Share</button>
+    <button class="pill" id="seeboard" type="button">Rankings <b class="num" id="rkbadge"></b></button>
+  </div>
+</div>
+<!-- Share popup mount (share.js builds the sheet inside it). Opens from #share and automatically once after the third chart. -->
+<div id="sharespot" class="spot" hidden></div>
+<!-- Help / info / detail sheet (app.js fills it). The rules open here once, on the very first visit. -->
+<div id="helpspot" class="spot" hidden></div>
+
+<!-- THE BOARD (reached from day done only): two tabs and a list -->
 <div class="wrap" id="board">
   <div class="bwrap">
-    <div class="title">This week’s board.</div>
-    <div class="sub" id="bweek"></div>
-    <div class="study">Study · example names and ranks, not live</div>
+    <h2 class="sr" id="btitle">This week’s board.</h2>
     <div class="btabs" role="tablist" aria-label="This week’s board">
-      <button type="button" class="btab" id="tabWorld" role="tab" aria-controls="blist" aria-selected="false">The World</button>
+      <button type="button" class="btab" id="tabWorld" role="tab" aria-controls="blist" aria-selected="false">World</button>
       <button type="button" class="btab" id="tabCountry" role="tab" aria-controls="blist" aria-selected="true" aria-haspopup="listbox" aria-expanded="false"><span id="tabCountryName">Malaysia</span><span class="bchev" aria-hidden="true">▾</span></button>
     </div>
-    <div class="bcols"><span class="k" id="bcol">Right · USD</span></div>
+    <div class="bcols sr"><span class="k" id="bcol">Right · USD</span></div>
     <div id="blist" role="tabpanel"></div>
     <div id="bpick" class="bpick" hidden></div>
     <div class="bctry" id="bctry"></div>
-    <div class="season" id="bseason"></div>
-    <div class="bnote">You are only the day you played here. Every other name is a study example.</div>
-    <div class="bback"><button class="lnk" id="bback" type="button">Back to the day</button></div>
   </div>
 </div>
 
-<div class="footer"><span class="fl">Study · The Hall · Not the live build</span><span>02 Dec 26</span></div>
 <script src="data.js"></script><script src="data_tf.js"></script><script src="field.js"></script><script src="rank.js"></script><script src="chart.js"></script><script src="share.js"></script><script src="app.js"></script>
 </body></html>

@@ -48,7 +48,7 @@ class TapeChart {
   setPartial(p) { this.partial = p; this.request(); }
   completeBar() { this.shown++; this.partial = null; this.request(); }
   endRun() { this.mode = 'result'; this.smoothUntil = performance.now() + 900; this.request(); }
-  snapshot() { this.callLabel = 'Your call'; this.pan = 0; this.smoothUntil = 0; this._frame(); return this.svg ? this.svg.outerHTML : ''; }   // neutral label: the share picture must not say which way
+  snapshot() { this.callLabel = 'Call'; this.pan = 0; this.smoothUntil = 0; this._frame(); return this.svg ? this.svg.outerHTML : ''; }   // neutral label: the share picture must not say which way
   setPan(p) { this.pan = clamp(p, 0, this.maxPan); this.request(); this.onChange(); }
   // ---- drawings across timeframes: anchors travel as (time, price); bar k <-> the middle of bar k, linear between bars ----
   _tms() {
@@ -188,7 +188,7 @@ class TapeChart {
       if (xc > 0 && xc < pw) {
         el('line', { x1: xc, x2: xc, y1: 0, y2: ph, stroke: BRASS, 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }, svg);
         el('line', { x1: X(callIdx), x2: pw, y1: Y(pc), y2: Y(pc), stroke: OAK, 'stroke-width': 1, 'stroke-dasharray': '1.5 2.5' }, svg);
-        const tw = compact ? 98 : 120, tx = Math.max(2, xc - tw - 6);
+        const tw = compact ? 52 : 64, tx = Math.max(2, xc - tw - 6);
         el('rect', { x: tx, y: 6, width: tw, height: compact ? 17 : 20, fill: MARBLE, stroke: BRASS, 'stroke-width': 1 }, svg);
         el('text', { x: tx + tw / 2, y: compact ? 18 : 20, 'text-anchor': 'middle', 'font-size': compact ? 9 : 10.5, 'letter-spacing': '0.14em', fill: WINE, 'font-family': 'Cinzel', 'font-weight': 700 }, svg).textContent = this.callLabel.toUpperCase();
       }
@@ -204,7 +204,7 @@ class TapeChart {
     const thL = tx0 + travel * (1 - this.pan / this.left);
     el('line', { x1: thL, x2: thL + thumbW, y1: ty, y2: ty, stroke: live ? BRASS : '#cbb88f', 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
     const rem = Math.round(this.left - this.pan);
-    el('text', { x: 4, y: ty + 3.5, 'font-size': compact ? 8.5 : 9.5, 'letter-spacing': '0.12em', fill: OAK, 'font-family': 'Cinzel', 'font-weight': 700 }, svg).textContent = (mode === 'run' ? '' : (rem > 0 ? `‹ ${rem} more bars` : '‹ no more bars')).toUpperCase();
+    // no words on the scroll track: the thumb says it (the old '‹ 25 more bars' caption is gone)
   }
   // ---- pointer / keyboard ----
   _pt(e) { const r = this.host.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
